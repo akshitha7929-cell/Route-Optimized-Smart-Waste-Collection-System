@@ -65,4 +65,4 @@ This project supports:
  
 📌 Conclusion
 
-The Route-Optimized Smart Waste Collection System aims to make waste collection more efficient and organized through technology-based route planning. It supports better resource utilization and contributes to cleaner and more sustainable communities.
+The Route-Optimized Smart Waste Collection System aims to make waste collection more efficient and organized through technology-based route planning. It supports better resource utilization and contributes to cleaner and more sustainable communities
