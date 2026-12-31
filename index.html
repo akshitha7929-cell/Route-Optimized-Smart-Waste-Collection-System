@@ -1,0 +1,896 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart Waste Collection System - Smart City Initiative</title>
+  
+  <!-- Web Application Meta Description for SEO -->
+  <meta name="description" content="Route-optimized Smart Waste Collection System with GPS-based real-time tracking, citizen complaints center, worker checkouts, and advanced officer analytics dashboards.">
+  
+  <!-- Bootstrap 5 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  
+  <!-- Bootstrap Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  
+  <!-- Leaflet GIS Mapping CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  
+  <!-- Custom Style Rules -->
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-theme="light">
+
+  <!-- ==========================================================================
+       Global Sticky Glassmorphic Header & Navigation
+       ========================================================================== -->
+  <nav class="navbar navbar-expand-lg navbar-custom no-print">
+    <div class="container py-1">
+      <a class="navbar-brand text-primary d-flex align-items-center" href="#" onclick="quickNavigate('homePage')">
+        <div class="pulsing-indicator-collected p-1 d-flex align-items-center justify-content-center bg-success bg-opacity-25" style="border-radius: 50%;">
+          <i class="bi bi-recycle fs-4 text-success animate-spin"></i>
+        </div>
+        <span class="ms-2">SmartWaste<span class="text-success">2026</span></span>
+      </a>
+      
+      <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+        <i class="bi bi-list fs-3 text-primary"></i>
+      </button>
+      
+      <div class="collapse navbar-collapse" id="navbarSupportedContent">
+        <ul class="navbar-nav me-auto mb-2 mb-lg-0 ms-lg-4 gap-1">
+          <li class="nav-item">
+            <a class="nav-link nav-link-route active" href="#" data-target="homePage">Home</a>
+          </li>
+          <!-- Restricted views shown dynamically based on active authority -->
+          <li class="nav-item restricted-nav" data-roles="citizen">
+            <a class="nav-link nav-link-route" href="#" data-target="citizenPage">Citizen Portal</a>
+          </li>
+          <li class="nav-item restricted-nav" data-roles="worker">
+            <a class="nav-link nav-link-route" href="#" data-target="workerPage">Worker Console</a>
+          </li>
+          <li class="nav-item restricted-nav d-none" data-roles="officer">
+            <a class="nav-link nav-link-route" href="#" data-target="officerPage">Officer Dashboard</a>
+          </li>
+          <li class="nav-item restricted-nav d-none" data-roles="officer">
+            <a class="nav-link nav-link-route" href="#" data-target="analyticsPage">Analytics</a>
+          </li>
+        </ul>
+
+        <!-- Navigation Controls: Role Selector, Notifications Bell, Light/Dark theme toggle -->
+        <div class="d-flex align-items-center gap-3 mt-3 mt-lg-0">
+          
+          <!-- Quick Role Selector Simulation -->
+          <div class="input-group input-group-sm rounded-3 overflow-hidden shadow-sm" style="max-width: 200px;">
+            <label class="input-group-text bg-tertiary border-0 text-muted" for="globalRoleSelector">
+              <i class="bi bi-shield-lock-fill"></i>
+            </label>
+            <select class="form-select border-0 bg-tertiary fw-semibold" id="globalRoleSelector" style="font-size: 0.8rem; cursor: pointer;">
+              <option value="citizen" selected>Citizen</option>
+              <option value="worker">Worker ID: W-101</option>
+              <option value="officer">Municipal Officer</option>
+            </select>
+          </div>
+
+          <!-- Notification Dropdown -->
+          <div class="dropdown notification-bell">
+            <button class="theme-toggle-btn position-relative dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" style="border: none;">
+              <i class="bi bi-bell-fill"></i>
+              <span class="notification-badge" id="notificationCount"></span>
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end shadow-lg py-2 border-0 bg-secondary" id="notificationList" style="width: 320px; font-size: 0.85rem;">
+              <!-- Populated by database app.js dynamically -->
+            </ul>
+          </div>
+
+          <!-- Dark/Light Mode Toggler -->
+          <button class="theme-toggle-btn" id="themeToggle" title="Toggle Theme" aria-label="Toggle Theme Button">
+            <i class="bi bi-moon-stars-fill" id="themeIcon"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Notification Toasters Container -->
+  <div class="toast-container no-print" id="toastContainer"></div>
+
+  <!-- Main Multi-Panel Shell Container -->
+  <main class="container py-4">
+
+    <!-- ==========================================================================
+         PANEL 1: HOME PAGE / LANDING PORTAL
+         ========================================================================== -->
+    <section class="page-panel active" id="homePage">
+      <div class="hero-section rounded-5 p-4 p-md-5 mb-5 shadow-sm border border-light-subtle">
+        <div class="row align-items-center g-5">
+          <div class="col-lg-7">
+            <a class="badge bg-success bg-opacity-10 text-success text-uppercase text-decoration-none px-3 py-2 rounded-pill fw-bold mb-3 border-success border-opacity-25 border no-print" href="#">
+              <i class="bi bi-cpu me-1"></i> IoT Smart City Initiative 2026
+            </a>
+            
+            <h1 class="display-4 fw-800 text-primary mb-2">Smart Waste Collection System</h1>
+            <h2 class="h5 fw-bold text-success mb-3">Efficient, Transparent, and Citizen-Centric Waste Management</h2>
+            <p class="lead text-secondary mb-4" style="max-width: 600px; font-size: 1.1rem; line-height: 1.6;">
+              Experience the future of municipal sanitation. Our AI-driven platform coordinates IoT-enabled smart bins, computes optimized truck routing to reduce carbon footprint, and registers citizen validations in real-time.
+            </p>
+            
+            <div class="d-flex flex-wrap gap-3 no-print">
+              <button class="btn btn-premium d-flex align-items-center gap-2" onclick="quickNavigate('citizenPage', 'citizen')">
+                <i class="bi bi-house-door-fill"></i> Citizen Portal
+              </button>
+              <button class="btn btn-premium-primary d-flex align-items-center gap-2" onclick="quickNavigate('workerPage', 'worker')">
+                <i class="bi bi-truck"></i> Worker Console
+              </button>
+              <button class="btn btn-outline-custom d-flex align-items-center gap-2" onclick="quickNavigate('officerPage', 'officer')">
+                <i class="bi bi-command"></i> Officer Dashboard
+              </button>
+            </div>
+          </div>
+          
+          <div class="col-lg-5 text-center text-lg-end">
+            <!-- Modern Inline SVG smart waste illustration -->
+            <svg class="hero-ill img-fluid" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 400" width="450" height="350">
+              <defs>
+                <linearGradient id="blueGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#38bdf8" />
+                  <stop offset="100%" stop-color="#0284c7" />
+                </linearGradient>
+                <linearGradient id="greenGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#34d399" />
+                  <stop offset="100%" stop-color="#10b981" />
+                </linearGradient>
+                <filter id="softShadow" x="-10%" y="-10%" width="120%" height="120%">
+                  <feDropShadow dx="0" dy="12" stdDeviation="8" flood-color="#0284c7" flood-opacity="0.15" />
+                </filter>
+              </defs>
+              <!-- Background Glowing Grid Circles -->
+              <circle cx="250" cy="200" r="180" fill="none" stroke="rgba(2, 132, 199, 0.04)" stroke-width="4" stroke-dasharray="10, 10" />
+              <circle cx="250" cy="200" r="140" fill="none" stroke="rgba(16, 185, 129, 0.05)" stroke-width="2" />
+              
+              <!-- Isometric Grid Plate -->
+              <path d="M 120,290 L 250,360 L 380,290 L 250,220 Z" fill="rgba(148, 163, 184, 0.08)" />
+              
+              <!-- Smart City Base Structure -->
+              <g filter="url(#softShadow)">
+                <!-- Left Waste Bin isometric -->
+                <path d="M 150,230 L 190,210 L 190,260 L 150,280 Z" fill="url(#greenGrad)" />
+                <path d="M 190,210 L 230,230 L 230,280 L 190,260 Z" fill="#059669" />
+                <path d="M 150,230 L 190,250 L 230,230 L 190,210 Z" fill="#6ee7b7" />
+                <!-- Bin LID accent -->
+                <path d="M 148,225 L 190,205 L 232,225 L 190,245 Z" fill="#ffffff" opacity="0.9" />
+                <!-- Signal Waves from Smart Bin -->
+                <path d="M 190,195 Q 210,185 220,195" fill="none" stroke="#10b981" stroke-width="2" stroke-linecap="round" opacity="0.6">
+                  <animate attributeName="opacity" values="0.1;0.9;0.1" dur="2s" repeatCount="indefinite" />
+                </path>
+                
+                <!-- Right Garbage Truck Isometric -->
+                <g transform="translate(40, -10)">
+                  <!-- Truck Box -->
+                  <path d="M 230,220 L 310,180 L 310,240 L 230,280 Z" fill="url(#blueGrad)" />
+                  <path d="M 310,180 L 350,200 L 350,260 L 310,240 Z" fill="#0369a1" />
+                  <path d="M 230,220 L 270,240 L 310,220 L 270,200 Z" fill="#7dd3fc" />
+                  <!-- Truck Cabin -->
+                  <path d="M 310,220 L 350,200 L 350,235 L 310,255 Z" fill="#0f172a" />
+                  <path d="M 310,255 L 350,235 L 360,240 L 320,260 Z" fill="#e2e8f0" opacity="0.8" />
+                  <!-- Recycle icon on truck -->
+                  <path d="M 260,230 L 280,220 L 270,245 Z" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-linejoin="round" />
+                  <!-- Wheels -->
+                  <circle cx="260" cy="275" r="14" fill="#1e293b" />
+                  <circle cx="260" cy="275" r="5" fill="#e2e8f0" />
+                  <circle cx="310" cy="250" r="14" fill="#1e293b" />
+                  <circle cx="310" cy="250" r="5" fill="#e2e8f0" />
+                </g>
+                
+                <!-- Center Dashboard Tablet Float -->
+                <g transform="translate(-20, -50)">
+                  <rect x="200" y="80" width="120" height="90" rx="10" fill="#1e293b" stroke="#374151" stroke-width="3" />
+                  <!-- Screen -->
+                  <rect x="206" y="86" width="108" height="78" rx="6" fill="#090d16" />
+                  <!-- Chart Lines -->
+                  <path d="M 215,140 L 235,120 L 255,130 L 275,100 L 295,110" fill="none" stroke="#38bdf8" stroke-width="3" stroke-linecap="round" />
+                  <circle cx="275" cy="100" r="4" fill="#10b981" />
+                </g>
+              </g>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tagline Subhead Metrics -->
+      <div class="row g-4 mb-5 text-center">
+        <div class="col-12">
+          <h3 class="gradient-text fw-800" style="letter-spacing: -0.01em;">"Route-Optimized Smart Waste Collection with GPS-Based Real-Time Tracking"</h3>
+          <p class="text-secondary mb-0">Empowering cleaner corridors, optimized fuel budgets, and instant citizen accountability.</p>
+        </div>
+      </div>
+
+      <!-- Features Cards Grid -->
+      <div class="row g-4 mb-5">
+        <div class="col-md-4">
+          <div class="dashboard-card h-100">
+            <div class="text-primary mb-3">
+              <i class="bi bi-geo-alt-fill fs-1"></i>
+            </div>
+            <h4 class="h5 fw-bold">GPS Real-Time Tracking</h4>
+            <p class="text-secondary mb-0" style="font-size: 0.9rem;">
+              Instantly monitor vehicle coordinates on Leaflet street grids. Calculate driver telemetry, delays, and dynamic path updates automatically.
+            </p>
+          </div>
+        </div>
+
+        <div class="col-md-4">
+          <div class="dashboard-card h-100">
+            <div class="text-success mb-3">
+              <i class="bi bi-bezier2 fs-1"></i>
+            </div>
+            <h4 class="h5 fw-bold">Route Optimization</h4>
+            <p class="text-secondary mb-0" style="font-size: 0.9rem;">
+              Minimize travel vectors using dynamic path-tracing algorithms. Reduce daily fuel expenditures and vehicle carbon exhaust by up to 35%.
+            </p>
+          </div>
+        </div>
+
+        <div class="col-md-4">
+          <div class="dashboard-card h-100">
+            <div class="text-warning mb-3">
+              <i class="bi bi-clock-history fs-1"></i>
+            </div>
+            <h4 class="h5 fw-bold">Live Collection Monitoring</h4>
+            <p class="text-secondary mb-0" style="font-size: 0.9rem;">
+              Real-time synchronization engine updates officer boards instantly as garbage bins change from pending yellow to completed emerald green.
+            </p>
+          </div>
+        </div>
+
+        <div class="col-md-4">
+          <div class="dashboard-card h-100">
+            <div class="text-purple mb-3">
+              <i class="bi bi-person-check-fill fs-1"></i>
+            </div>
+            <h4 class="h5 fw-bold">Citizen Verification</h4>
+            <p class="text-secondary mb-0" style="font-size: 0.9rem;">
+              Empower citizens to verify daily collections, check historical timestamps, report skipped lanes, and file geo-referenced tickets.
+            </p>
+          </div>
+        </div>
+
+        <div class="col-md-4">
+          <div class="dashboard-card h-100">
+            <div class="text-info mb-3">
+              <i class="bi bi-bar-chart-line-fill fs-1"></i>
+            </div>
+            <h4 class="h5 fw-bold">Officer Analytics</h4>
+            <p class="text-secondary mb-0" style="font-size: 0.9rem;">
+              Access animated Chart.js widgets comparing ward compliance rates, weekly tonnage metrics, and worker efficiency rankings.
+            </p>
+          </div>
+        </div>
+
+        <div class="col-md-4">
+          <div class="dashboard-card h-100">
+            <div class="text-danger mb-3">
+              <i class="bi bi-chat-left-dots-fill fs-1"></i>
+            </div>
+            <h4 class="h5 fw-bold">Smart Alerts</h4>
+            <p class="text-secondary mb-0" style="font-size: 0.9rem;">
+              Push-based notification ledger. Receive alerts when routes complete, citizen complaints lodge, or bin warnings trigger.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Workflow Architecture Section -->
+      <div class="row g-4 mb-5">
+        <div class="col-12">
+          <div class="arch-diagram-wrapper">
+            <h4 class="fw-bold mb-4 text-center text-primary"><i class="bi bi-git me-2"></i> Civic Operations Architecture Workflow</h4>
+            
+            <div class="row align-items-center text-center justify-content-center g-3">
+              <div class="col-md-3">
+                <div class="arch-node active py-4">
+                  <i class="bi bi-people-fill text-purple fs-2"></i>
+                  <div class="fw-bold mt-2">Citizen Portal</div>
+                  <small class="text-secondary d-block" style="font-size: 0.75rem;">House Lookup, Missed Pickups, Confirmations</small>
+                </div>
+              </div>
+              <div class="col-md-1">
+                <div class="arch-arrow"><i class="bi bi-arrow-right d-none d-md-block"></i><i class="bi bi-arrow-down d-md-none"></i></div>
+              </div>
+              <div class="col-md-4">
+                <div class="arch-node active py-4 border-primary">
+                  <i class="bi bi-database-fill-gear text-primary fs-2"></i>
+                  <div class="fw-bold mt-2">Central Database Hub</div>
+                  <small class="text-secondary d-block" style="font-size: 0.75rem;">GPS Trackers, Real-Time State Sync, IndexedDB</small>
+                </div>
+              </div>
+              <div class="col-md-1">
+                <div class="arch-arrow"><i class="bi bi-arrow-left d-none d-md-block"></i><i class="bi bi-arrow-down d-md-none"></i></div>
+              </div>
+              <div class="col-md-3">
+                <div class="arch-node active py-4">
+                  <i class="bi bi-truck text-success fs-2"></i>
+                  <div class="fw-bold mt-2">Worker App Console</div>
+                  <small class="text-secondary d-block" style="font-size: 0.75rem;">ID Login, Route Maps, Collection Marks</small>
+                </div>
+              </div>
+            </div>
+
+            <!-- Downward connectors in grid -->
+            <div class="row text-center justify-content-center py-3 d-none d-md-flex">
+              <div class="col-1">
+                <i class="bi bi-arrow-down fs-3 text-muted"></i>
+              </div>
+            </div>
+
+            <div class="row text-center justify-content-center g-3 mt-1">
+              <div class="col-md-5">
+                <div class="arch-node active py-3 border-success">
+                  <i class="bi bi-command text-success fs-3"></i>
+                  <div class="fw-bold mt-1">Officer Dash & Advanced Analytics</div>
+                  <small class="text-secondary" style="font-size: 0.75rem;">Weekly weight logs, ward completion percentages, ticket status boards</small>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Technological Stack Section -->
+      <div class="row g-4 mb-3">
+        <div class="col-12 text-center mb-2">
+          <h4 class="fw-bold text-primary"><i class="bi bi-stack me-2"></i> Core Infrastructure & Stack Integration</h4>
+          <p class="text-secondary">Robust modern frameworks powering high-performance civic services.</p>
+        </div>
+        
+        <div class="col-lg-3 col-md-6 col-6">
+          <div class="dashboard-card text-center p-3">
+            <span class="fs-1 fw-bold text-primary">HTML5</span>
+            <div class="text-secondary mt-1" style="font-size: 0.8rem;">Semantic Structure</div>
+          </div>
+        </div>
+        
+        <div class="col-lg-3 col-md-6 col-6">
+          <div class="dashboard-card text-center p-3">
+            <span class="fs-1 fw-bold text-success">CSS3</span>
+            <div class="text-secondary mt-1" style="font-size: 0.8rem;">Dynamic Animations</div>
+          </div>
+        </div>
+        
+        <div class="col-lg-3 col-md-6 col-6">
+          <div class="dashboard-card text-center p-3">
+            <span class="fs-1 fw-bold text-warning">JS / ES6</span>
+            <div class="text-secondary mt-1" style="font-size: 0.8rem;">Local State Machine</div>
+          </div>
+        </div>
+
+        <div class="col-lg-3 col-md-6 col-6">
+          <div class="dashboard-card text-center p-3">
+            <span class="fs-1 fw-bold text-info">BS5</span>
+            <div class="text-secondary mt-1" style="font-size: 0.8rem;">Bootstrap Responsive</div>
+          </div>
+        </div>
+
+        <div class="col-lg-3 col-md-6 col-6">
+          <div class="dashboard-card text-center p-3">
+            <span class="fs-1 fw-bold text-danger">Leaflet</span>
+            <div class="text-secondary mt-1" style="font-size: 0.8rem;">Interactive GIS Maps</div>
+          </div>
+        </div>
+
+        <div class="col-lg-3 col-md-6 col-6">
+          <div class="dashboard-card text-center p-3">
+            <span class="fs-1 fw-bold text-primary">Firebase</span>
+            <div class="text-secondary mt-1" style="font-size: 0.8rem;">Cloud Storage Mock</div>
+          </div>
+        </div>
+
+        <div class="col-lg-3 col-md-6 col-6">
+          <div class="dashboard-card text-center p-3">
+            <span class="fs-1 fw-bold text-success">Node.js</span>
+            <div class="text-secondary mt-1" style="font-size: 0.8rem;">Centralized Server API</div>
+          </div>
+        </div>
+
+        <div class="col-lg-3 col-md-6 col-6">
+          <div class="dashboard-card text-center p-3">
+            <span class="fs-1 fw-bold text-purple">IdxDB</span>
+            <div class="text-secondary mt-1" style="font-size: 0.8rem;">Offline LocalStorage</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================================================
+         PANEL 2: CITIZEN PORTAL
+         ========================================================================== -->
+    <section class="page-panel" id="citizenPage">
+      <div class="row g-4 mb-4">
+        <div class="col-12">
+          <div class="p-4 rounded-4 bg-white border border-light-subtle shadow-sm mb-4">
+            <h2 class="text-purple fw-bold mb-2"><i class="bi bi-person-circle"></i> Citizen Portal</h2>
+            <p class="text-secondary mb-0">Search your household collection status, report missed bins, or verify collection arrivals.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="row g-4">
+        <!-- Search and Details Panel -->
+        <div class="col-lg-7">
+          <div class="dashboard-card mb-4">
+            <h4 class="fw-bold text-purple mb-3"><i class="bi bi-search"></i> House Collection Look-Up</h4>
+            <p class="text-secondary" style="font-size: 0.85rem;">Input your unique municipal House ID (Pre-populated sample keys: <strong>H-102</strong>, <strong>H-205</strong>, <strong>H-302</strong>, etc.).</p>
+            
+            <div class="input-group mb-3 shadow-sm rounded-3 overflow-hidden">
+              <input type="text" class="form-control form-control-custom" id="citizenHouseId" placeholder="Enter House ID (e.g. H-102)" style="border: none;">
+              <button class="btn btn-premium" type="button" id="searchHouseBtn" style="border-radius: 0;">Search ID</button>
+            </div>
+
+            <!-- Details Result Card (Initially Hidden) -->
+            <div class="mt-4 p-4 rounded-4 bg-tertiary border border-light-subtle d-none" id="houseDetailsCard">
+              <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="fw-bold mb-0 text-primary" id="detHouseId">H-102</h5>
+                <span id="detStatusBadge" class="badge-status success">Pending</span>
+              </div>
+              
+              <div class="row g-3" style="font-size: 0.9rem;">
+                <div class="col-6">
+                  <span class="text-muted d-block">Citizen Owner</span>
+                  <strong class="text-dark" id="detOwnerName">John Doe</strong>
+                </div>
+                <div class="col-6">
+                  <span class="text-muted d-block">Municipal Ward</span>
+                  <strong class="text-dark" id="detWard">Ward 1</strong>
+                </div>
+                <div class="col-12">
+                  <span class="text-muted d-block">Registered Address</span>
+                  <strong class="text-dark" id="detAddress">Sector 5, Plot 14</strong>
+                </div>
+                <div class="col-12">
+                  <span class="text-muted d-block">Last Verified Collection Time</span>
+                  <strong class="text-dark" id="detLastCollected">2026-05-30 08:30 AM</strong>
+                </div>
+              </div>
+
+              <!-- Quick Verify Collection Button -->
+              <div class="mt-4 d-flex gap-2">
+                <button class="btn btn-premium d-flex align-items-center gap-2 w-100 justify-content-center" onclick="confirmCitizenCollection()">
+                  <i class="bi bi-shield-check"></i> Confirm Collection Received
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Complaint Ticket Timeline Tracker -->
+          <div class="dashboard-card">
+            <h4 class="fw-bold text-primary mb-3"><i class="bi bi-list-stars"></i> Filed Ticket Timeline</h4>
+            <div id="complaintTimeline" class="timeline">
+              <!-- Rendered dynamically -->
+            </div>
+          </div>
+        </div>
+
+        <!-- File Complaint Ticket Form -->
+        <div class="col-lg-5">
+          <div class="dashboard-card">
+            <h4 class="fw-bold text-danger mb-3"><i class="bi bi-exclamation-triangle-fill"></i> Report Missed / File Ticket</h4>
+            <p class="text-secondary" style="font-size: 0.85rem;">Did the collector skip your household? Log a ticket below to dispatch assistance coordinates.</p>
+            
+            <form id="complaintForm">
+              <div class="mb-3">
+                <label for="compHouseId" class="form-label fw-bold">House ID</label>
+                <input type="text" class="form-control form-control-custom" id="compHouseId" placeholder="e.g. H-102" required>
+              </div>
+
+              <div class="mb-3">
+                <label for="compType" class="form-label fw-bold">Complaint Type</label>
+                <select class="form-select form-control-custom" id="compType" required style="cursor: pointer;">
+                  <option value="Missed Pick-up" selected>Missed Pick-up Alert</option>
+                  <option value="Overflowing Bin">Overflowing Bin Near Address</option>
+                  <option value="Improper Sorting">Sorting Segregation Inquiries</option>
+                </select>
+              </div>
+
+              <div class="mb-3">
+                <label for="compDetail" class="form-label fw-bold">Incident Details</label>
+                <textarea class="form-control form-control-custom" id="compDetail" rows="4" placeholder="Describe the coordinates or pickup timings..." required></textarea>
+              </div>
+
+              <button type="submit" class="btn btn-premium-primary w-100 py-2 fw-bold text-white"><i class="bi bi-send-fill me-1"></i> File Ticket</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================================================
+         PANEL 3: WORKER PORTAL DASHBOARD
+         ========================================================================== -->
+    <section class="page-panel" id="workerPage">
+      <div class="row g-4 mb-4">
+        <div class="col-12">
+          <div class="p-4 rounded-4 bg-white border border-light-subtle shadow-sm mb-4">
+            <h2 class="text-success fw-bold mb-2"><i class="bi bi-truck"></i> Worker Console Workspace</h2>
+            <p class="text-secondary mb-0">Select your ID, follow the AI-optimized map route, mark bins collected, or run live GPS tracking telemetry.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="row g-4">
+        <!-- Worker checklist control -->
+        <div class="col-lg-5">
+          <div class="dashboard-card mb-4">
+            <h4 class="fw-bold text-success mb-3"><i class="bi bi-person-badge"></i> Select Worker Log</h4>
+            <div class="mb-4">
+              <select class="form-select form-control-custom fw-semibold" id="workerSelect" style="cursor: pointer;">
+                <option value="W-101" selected>W-101: Rajesh Shinde (Ward 1)</option>
+                <option value="W-102">W-102: Sunil Paswan (Ward 2)</option>
+                <option value="W-103">W-103: Ramesh Kumar (Ward 3)</option>
+              </select>
+            </div>
+
+            <div class="d-flex align-items-center justify-content-between mb-2">
+              <span class="fw-bold text-secondary">Active Shift Partner</span>
+              <span class="badge bg-success" id="workerNameDisplay">Rajesh Shinde</span>
+            </div>
+            <div class="d-flex align-items-center justify-content-between mb-4">
+              <span class="fw-bold text-secondary">Assigned Patrol Ward</span>
+              <span class="badge bg-primary" id="workerWardDisplay">Ward 1</span>
+            </div>
+
+            <!-- Optimized external Google Maps redirect -->
+            <a href="https://www.google.com/maps/dir/?api=1&origin=28.592,77.216&destination=28.601,77.213" target="_blank" class="btn btn-outline-custom w-100 mb-3 fw-bold d-flex align-items-center justify-content-center gap-2 no-print">
+              <i class="bi bi-map-fill text-success"></i> Launch Google Maps Navigation
+            </a>
+          </div>
+
+          <!-- Route checklist -->
+          <div class="custom-table-card">
+            <div class="p-3 border-bottom bg-tertiary d-flex align-items-center justify-content-between">
+              <h5 class="fw-bold mb-0 text-dark" style="font-size: 0.95rem;">Collection Routing Points</h5>
+              <div class="text-end">
+                <span class="fw-bold text-success" id="workerProgressPct">0%</span>
+                <span class="text-muted d-block" style="font-size: 0.7rem;">Completed</span>
+              </div>
+            </div>
+            
+            <div class="progress rounded-0" style="height: 4px;">
+              <div class="progress-bar bg-success" id="workerProgressBar" style="width: 0%"></div>
+            </div>
+
+            <div id="workerRouteList" style="max-height: 380px; overflow-y: auto;">
+              <!-- Populated dynamically via JS -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Worker GIS leaf map -->
+        <div class="col-lg-7">
+          <div class="dashboard-card h-100 p-0 overflow-hidden d-flex flex-column" style="min-height: 520px;">
+            <div class="p-3 bg-white border-bottom d-flex align-items-center justify-content-between">
+              <h5 class="fw-bold mb-0 text-dark"><i class="bi bi-crosshair me-2 text-danger"></i> Interactive Route Navigation Map</h5>
+              
+              <!-- GPS Simulator Actions -->
+              <div class="d-flex gap-2">
+                <button class="btn btn-sm btn-premium py-1 px-3 fw-bold d-flex align-items-center gap-1" id="startRouteBtn">
+                  <i class="bi bi-play-circle-fill"></i> Sim GPS Route
+                </button>
+                <button class="btn btn-sm btn-outline-custom py-1 px-3 fw-bold d-flex align-items-center gap-1" id="stopRouteBtn" disabled>
+                  <i class="bi bi-pause-circle-fill"></i> Pause Sim
+                </button>
+              </div>
+            </div>
+
+            <!-- Leaflet map panel -->
+            <div class="map-container-wrapper flex-grow-1 border-0 rounded-0" style="height: 100%;">
+              <div id="workerMap" class="map-pane" style="height: 480px;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================================================
+         PANEL 4: OFFICER DASHBOARD
+         ========================================================================== -->
+    <section class="page-panel" id="officerPage">
+      <div class="row g-4 mb-4">
+        <div class="col-12">
+          <div class="p-4 rounded-4 bg-white border border-light-subtle shadow-sm mb-4">
+            <h2 class="text-primary fw-bold mb-2"><i class="bi bi-command"></i> Officer Command Dashboard</h2>
+            <p class="text-secondary mb-0">Overview of municipal waste logistics operations, ticket trackers, and live vehicle coordinates.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- KPI cards metrics -->
+      <div class="row g-4 mb-4">
+        <div class="col-lg-3 col-sm-6">
+          <div class="dashboard-card kpi-card p-3 shadow-sm h-100" style="--kpi-border: var(--color-primary); --kpi-color-rgb: var(--color-primary-rgb);">
+            <div class="d-flex align-items-center justify-content-between">
+              <div>
+                <span class="text-muted" style="font-size: 0.85rem;">Total Houses Covered</span>
+                <h3 id="kpiTotalHouses">0</h3>
+              </div>
+              <div class="kpi-icon"><i class="bi bi-house-check-fill"></i></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-lg-3 col-sm-6">
+          <div class="dashboard-card kpi-card p-3 shadow-sm h-100" style="--kpi-border: var(--color-success); --kpi-color-rgb: var(--color-success-rgb);">
+            <div class="d-flex align-items-center justify-content-between">
+              <div>
+                <span class="text-muted" style="font-size: 0.85rem;">Active Field Units</span>
+                <h3 id="kpiActiveWorkers">0</h3>
+              </div>
+              <div class="kpi-icon"><i class="bi bi-truck"></i></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-lg-3 col-sm-6">
+          <div class="dashboard-card kpi-card p-3 shadow-sm h-100" style="--kpi-border: var(--color-warning); --kpi-color-rgb: var(--color-warning-rgb);">
+            <div class="d-flex align-items-center justify-content-between">
+              <div>
+                <span class="text-muted" style="font-size: 0.85rem;">Completed Bins Today</span>
+                <h3 id="kpiCompletedCollections">0</h3>
+              </div>
+              <div class="kpi-icon"><i class="bi bi-journal-check"></i></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-lg-3 col-sm-6">
+          <div class="dashboard-card kpi-card p-3 shadow-sm h-100" style="--kpi-border: var(--color-danger); --kpi-color-rgb: var(--color-danger-rgb);">
+            <div class="d-flex align-items-center justify-content-between">
+              <div>
+                <span class="text-muted" style="font-size: 0.85rem;">Open Missed Reports</span>
+                <h3 id="kpiMissedPickups">0</h3>
+              </div>
+              <div class="kpi-icon"><i class="bi bi-exclamation-octagon-fill"></i></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Ward Progress Ticker Cards (Generated dynamically) -->
+      <div class="row g-3 mb-4" id="wardProgressContainer">
+        <!-- Rendered in app.js -->
+      </div>
+
+      <div class="row g-4">
+        <!-- Live GIS Map -->
+        <div class="col-lg-8">
+          <div class="dashboard-card p-0 overflow-hidden d-flex flex-column" style="min-height: 520px;">
+            <div class="p-3 bg-white border-bottom">
+              <h5 class="fw-bold mb-0 text-dark"><i class="bi bi-globe-americas me-2 text-primary"></i> Municipal Operations GIS Monitoring Map</h5>
+            </div>
+            
+            <div class="map-container-wrapper flex-grow-1 border-0 rounded-0" style="height: 100%;">
+              <div id="officerMap" class="map-pane" style="height: 480px;"></div>
+              
+              <!-- Map Legends Overlay -->
+              <div class="map-overlay-control no-print">
+                <h6 class="fw-bold mb-2" style="font-size: 0.8rem;">Map Key Legend</h6>
+                <div class="map-legend-item">
+                  <div class="map-legend-color" style="background-color: var(--color-success)"></div>
+                  <span>Collected House Bin</span>
+                </div>
+                <div class="map-legend-item">
+                  <div class="map-legend-color" style="background-color: var(--color-warning)"></div>
+                  <span>Pending Bin Location</span>
+                </div>
+                <div class="map-legend-item">
+                  <div class="map-legend-color" style="background-color: var(--color-danger)"></div>
+                  <span>Skipped/Complaint Bin</span>
+                </div>
+                <div class="map-legend-item">
+                  <span class="fs-6">🚚</span>
+                  <span>Active Garbage Truck</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Dynamic Live Tickets List -->
+        <div class="col-lg-4">
+          <div class="custom-table-card h-100 d-flex flex-column">
+            <div class="p-3 border-bottom bg-tertiary">
+              <h5 class="fw-bold mb-0 text-dark" style="font-size: 0.95rem;"><i class="bi bi-chat-right-text-fill text-danger me-2"></i> Recent Citizen Tickets</h5>
+            </div>
+            
+            <div class="table-responsive flex-grow-1" style="max-height: 460px; overflow-y: auto;">
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>House</th>
+                    <th>Issue</th>
+                    <th>Timestamp</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="officerComplaintsTable" style="font-size: 0.8rem;">
+                  <!-- Rendered dynamically -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================================================
+         PANEL 5: ANALYTICS & REPORTS PAGE
+         ========================================================================== -->
+    <section class="page-panel" id="analyticsPage">
+      <div class="row g-4 mb-4">
+        <div class="col-12">
+          <div class="p-4 rounded-4 bg-white border border-light-subtle shadow-sm mb-4 d-flex flex-wrap align-items-center justify-content-between gap-3">
+            <div>
+              <h2 class="text-primary fw-bold mb-2"><i class="bi bi-bar-chart-fill"></i> Data Analytics & Reports Hub</h2>
+              <p class="text-secondary mb-0">Review ward histograms, weekly garbage tonnage, worker efficiencies, and download audits.</p>
+            </div>
+            
+            <!-- Exporters Control Panel -->
+            <div class="d-flex flex-wrap gap-2 no-print">
+              <button class="btn btn-sm btn-premium" onclick="exportCSVReport('houses')"><i class="bi bi-file-earmark-excel-fill"></i> Export Houses (CSV)</button>
+              <button class="btn btn-sm btn-premium-primary" onclick="exportCSVReport('complaints')"><i class="bi bi-file-earmark-spreadsheet-fill"></i> Export Tickets (CSV)</button>
+              <button class="btn btn-sm btn-outline-custom" onclick="exportPDFReport()"><i class="bi bi-printer-fill"></i> Print PDF Report</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Charts Canvasses -->
+      <div class="row g-4 mb-4">
+        <!-- Ward Histogram bar -->
+        <div class="col-lg-4 col-md-6">
+          <div class="dashboard-card">
+            <h5 class="fw-bold mb-3" style="font-size: 0.95rem;">Ward-Wise Collection Progress (%)</h5>
+            <div style="height: 250px; position: relative;">
+              <canvas id="wardCompletionChart"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Weekly Line Area -->
+        <div class="col-lg-4 col-md-6">
+          <div class="dashboard-card">
+            <h5 class="fw-bold mb-3" style="font-size: 0.95rem;">Weekly Trash Volume Logs (Tons)</h5>
+            <div style="height: 250px; position: relative;">
+              <canvas id="weeklyVolumeChart"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Worker Efficiency Radar -->
+        <div class="col-lg-4 col-md-12">
+          <div class="dashboard-card">
+            <h5 class="fw-bold mb-3" style="font-size: 0.95rem;">Worker Quality Radar Matrix</h5>
+            <div style="height: 250px; position: relative;">
+              <canvas id="workerPerformanceChart"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tabular audit listings -->
+      <div class="row g-4">
+        <!-- Complaints list -->
+        <div class="col-md-6">
+          <div class="custom-table-card">
+            <div class="p-3 border-bottom bg-tertiary">
+              <h5 class="fw-bold mb-0 text-dark" style="font-size: 0.95rem;"><i class="bi bi-ticket-detailed-fill me-2 text-danger"></i> Complete Tickets Log Ledgers</h5>
+            </div>
+            <div id="analyticComplaintsList" style="max-height: 380px; overflow-y: auto;">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Active Worker logs -->
+        <div class="col-md-6">
+          <div class="custom-table-card">
+            <div class="p-3 border-bottom bg-tertiary">
+              <h5 class="fw-bold mb-0 text-dark" style="font-size: 0.95rem;"><i class="bi bi-people-fill me-2 text-success"></i> Active Shift Worker Operations</h5>
+            </div>
+            <div id="analyticWorkerList" style="max-height: 380px; overflow-y: auto;">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==========================================================================
+       Global Public Footer
+       ========================================================================== -->
+  <footer class="bg-dark text-white py-5 mt-auto border-top border-secondary border-opacity-25 no-print">
+    <div class="container">
+      <div class="row g-4">
+        
+        <!-- Smart City Initiative Description -->
+        <div class="col-lg-4">
+          <h5 class="fw-bold mb-3 text-success">Smart Waste Collection System</h5>
+          <p class="text-secondary" style="font-size: 0.85rem; line-height: 1.6;">
+            A premier municipal solution designed for Smart City Initiatives. Built with dynamic routing optimization engines, GPS monitoring overlays, and citizen ticketing interfaces to promote transparent, clean sanitation management.
+          </p>
+          <div class="d-flex gap-2">
+            <span class="badge bg-secondary py-2 px-3 fw-bold" style="font-size: 0.75rem;"><i class="bi bi-globe-central-south"></i> Smart City 2026</span>
+            <span class="badge bg-success bg-opacity-25 text-success py-2 px-3 fw-bold" style="font-size: 0.75rem;"><i class="bi bi-flower1"></i> Eco-Friendly Initiative</span>
+          </div>
+        </div>
+
+        <!-- Quick navigation links -->
+        <div class="col-lg-2 col-md-4">
+          <h5 class="fw-bold mb-3 text-white" style="font-size: 1rem;">Project Navigation</h5>
+          <ul class="list-unstyled d-flex flex-column gap-2" style="font-size: 0.85rem;">
+            <li><a class="text-secondary text-decoration-none" href="#" onclick="quickNavigate('homePage')">Landing Portal</a></li>
+            <li><a class="text-secondary text-decoration-none" href="#" onclick="quickNavigate('citizenPage', 'citizen')">Citizen Panel</a></li>
+            <li><a class="text-secondary text-decoration-none" href="#" onclick="quickNavigate('workerPage', 'worker')">Worker Apps</a></li>
+            <li><a class="text-secondary text-decoration-none" href="#" onclick="quickNavigate('officerPage', 'officer')">Officer Hub</a></li>
+          </ul>
+        </div>
+
+        <!-- Technical Contacts -->
+        <div class="col-lg-3 col-md-4">
+          <h5 class="fw-bold mb-3 text-white" style="font-size: 1rem;">Municipal Contacts</h5>
+          <ul class="list-unstyled text-secondary d-flex flex-column gap-2" style="font-size: 0.85rem;">
+            <li class="d-flex align-items-center gap-2"><i class="bi bi-telephone-fill text-success"></i> 1800-425-2026 (Sanitation)</li>
+            <li class="d-flex align-items-center gap-2"><i class="bi bi-envelope-fill text-primary"></i> support@smartcity.gov.in</li>
+            <li class="d-flex align-items-center gap-2"><i class="bi bi-building-fill text-warning"></i> Municipal HQ, Chanakyapuri District</li>
+          </ul>
+        </div>
+
+        <!-- Disclaimer / Policy Links -->
+        <div class="col-lg-3 col-md-4">
+          <h5 class="fw-bold mb-3 text-white" style="font-size: 1rem;">Civic Transparency Policy</h5>
+          <ul class="list-unstyled d-flex flex-column gap-2" style="font-size: 0.85rem;">
+            <li><a class="text-secondary text-decoration-none" href="#" onclick="alert('Information Policy: Under Section 4 of RTI Act, all municipal vehicle routing, schedules, and bin statuses are made public for open transparency.')">Right to Service Charter</a></li>
+            <li><a class="text-secondary text-decoration-none" href="#" onclick="alert('Privacy Policy: House ID and contact names are localized in the IndexedDB schema and conform with ISO/IEC 27001 data protection metrics.')">Privacy Policy & Local Storage</a></li>
+            <li><a class="text-secondary text-decoration-none" href="#" onclick="alert('Municipal Terms of Use: Waste disposal logs are subject to review by Ward sanitation engineers under Solid Waste Management Rules.')">Sanitation Terms of Service</a></li>
+          </ul>
+        </div>
+
+      </div>
+
+      <hr class="my-4 border-secondary border-opacity-25">
+
+      <div class="row align-items-center justify-content-between text-secondary" style="font-size: 0.8rem;">
+        <div class="col-md-6 text-center text-md-start mb-2 mb-md-0">
+          Copyright © 2026 Smart Waste Collection System. All rights reserved.
+        </div>
+        <div class="col-md-6 text-center text-md-end">
+          Designed under the Municipal Solid Waste Optimization Mandate (2026).
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==========================================================================
+       Third-Party Library CDNs & Application Logic Integrations
+       ========================================================================== -->
+       
+  <!-- Leaflet GIS Map Library JS -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  
+  <!-- Chart.js Graphics Library JS -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  
+  <!-- Bootstrap 5 JavaScript Bundle -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  
+  <!-- Application Controllers JS (Database first -> GIS maps -> statistics charts -> central coordinator) -->
+  <script src="js/db.js"></script>
+  <script src="js/maps.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
