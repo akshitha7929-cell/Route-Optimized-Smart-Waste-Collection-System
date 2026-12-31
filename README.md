@@ -61,13 +61,8 @@ This project supports:
 - Smart dustbin monitoring using IoT.
 - Live traffic-based route optimization.
 - Database integration.
-- Mobile application support.
-
-👩‍💻 Developed By
-
-- Akshitha 
-- Mithali S
-
+- Mobile application support
+ 
 📌 Conclusion
 
 The Route-Optimized Smart Waste Collection System aims to make waste collection more efficient and organized through technology-based route planning. It supports better resource utilization and contributes to cleaner and more sustainable communities.
